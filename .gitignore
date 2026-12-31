@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keep the example env file
+!.env.example
+
+# test and promo output
+test-results
+playwright-report
+promo/raw
+promo/shots
+
+# local editor and agent settings
+.claude/

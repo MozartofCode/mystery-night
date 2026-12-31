@@ -1,0 +1,441 @@
+import type { CaseFile } from "@/lib/types";
+
+export const extraTime: CaseFile = {
+  id: "extra-time",
+  title: "Extra Time",
+  genre: "Sports",
+  tagline: "The cup final went to penalties. The chairman never saw them.",
+  setting: "Marsh Lane stadium, cup final night",
+  minutes: 25,
+  felt: "#3a1f24",
+  victim: "Victor Lang, 61, chairman of Ashbourne Town",
+  briefing: [
+    "Marsh Lane, cup final night. Fourteen thousand people, one goal each after ninety minutes, and thirty minutes of extra time that nobody in the ground will ever forget.",
+    "Ashbourne Town won it on penalties. While the players were still on the pitch, a steward opened the trophy room to fetch the ribbons and found the chairman, Victor Lang, dead on the floor.",
+    "The police have sealed the ground and asked everyone to stay. Five people had the run of the corridors tonight. Before the detectives arrive, the club wants to know which of them it was.",
+  ],
+  roundIntros: [
+    "The crowd has been sent home. The players are still in their kit. The trophy room, the directors' box and the stewards' office are open to you.",
+    "The stewards' printer has finished the night's door log. The doctor has had a proper look at the body. People who were shouting an hour ago have gone very quiet.",
+    "The detectives are ten minutes away. Someone here placed a bet tonight that they could not afford to lose, and then lost much more.",
+  ],
+  suspects: [
+    {
+      id: "danny",
+      name: "Danny Reyes",
+      role: "The captain",
+      bio: "Twelve seasons at Ashbourne, tonight's winning penalty, and a transfer he did not ask for.",
+      voice: "Blunt, tired, emotional. Still in his kit. Speaks plainly and swears mildly.",
+      knows: [
+        "At half time he learned Lang had sold him to a rival club without telling him.",
+        "He was on the pitch for every minute of extra time and the penalties.",
+        "At about the hundredth minute he looked up at the directors' box. Lang's seat was empty, and so was Felix Moreau's beside it.",
+      ],
+      hides: [],
+      testimony: [
+        {
+          clueId: "t_danny_sold",
+          round: 1,
+          say: "I found out at half time he'd sold me. Twelve years and I hear it from the kit lad. Did I want to throttle him? Yes. But I was on that pitch every second, in front of fourteen thousand people.",
+        },
+        {
+          clueId: "t_danny_seats",
+          round: 2,
+          say: "Something I noticed. About the hundredth minute I looked up at the box, to give Lang a look, if I'm honest. His seat was empty. So was the one next to it. That's Felix's seat.",
+        },
+      ],
+      deflect: [
+        "I've told you. I was on the grass. Go and watch the telly.",
+        "I just won the cup and I feel sick. Ask someone else.",
+      ],
+    },
+    {
+      id: "colette",
+      name: "Colette Ward",
+      role: "The manager",
+      bio: "Took Ashbourne to their first final in sixty years. Lang intended to replace her whatever the result.",
+      voice: "Sharp, controlled, tactical. Explains things the way she would to a dressing room.",
+      knows: [
+        "Lang had already written her dismissal letter. She found out this afternoon.",
+        "She was in the technical area all through extra time, with the fourth official beside her.",
+        "Before kick-off Felix Moreau told her, quite casually, that the match would go to penalties.",
+      ],
+      hides: [],
+      testimony: [
+        {
+          clueId: "t_colette_sacked",
+          round: 1,
+          say: "He was sacking me, win or lose. I knew by lunchtime. I also spent all of extra time in the technical area with the fourth official at my elbow. He'll tell you I never moved.",
+        },
+        {
+          clueId: "t_colette_penalties",
+          round: 2,
+          say: "Before kick-off Felix said to me, 'Don't fret about the ninety, Colette. This one goes to penalties.' Smiling. I thought it was agent talk. Now I'd like to know how he was so sure.",
+        },
+      ],
+      deflect: [
+        "I manage a football team. I didn't leave the touchline. That's the whole of it.",
+        "I've given you what I've got.",
+      ],
+    },
+    {
+      id: "imran",
+      name: "Dr Imran Shah",
+      role: "The club doctor",
+      bio: "Calm, exact, and the only member of the bench who left it during extra time.",
+      voice: "Precise, courteous, slightly formal. Gives times and measurements without being asked.",
+      knows: [
+        "He left the bench at about the ninety-eighth minute to fetch ice from the treatment room and was back by the hundred-and-first.",
+        "He passed the trophy corridor. The door was shut and the corridor camera's red light was off.",
+        "Lang was killed by a single blow to the back of the head from something heavy with a square edge, between about five to ten and five past.",
+      ],
+      hides: [],
+      testimony: [
+        {
+          clueId: "t_imran_corridor",
+          round: 1,
+          say: "I left the bench at the ninety-eighth minute for ice and was back by the hundred-and-first. I passed the trophy corridor. The door was shut, and the camera's red light was off. I remember thinking it was odd.",
+        },
+        {
+          clueId: "t_imran_wound",
+          round: 2,
+          say: "I've examined him properly now. One blow to the back of the head, from something heavy with a square edge. A trophy plinth would do it. I'd put it between five to ten and five past.",
+        },
+      ],
+      deflect: [
+        "I can tell you about the wound. I'm not qualified to tell you about the hand.",
+        "Three minutes away from the bench. The ice is still in the bucket.",
+      ],
+    },
+    {
+      id: "felix",
+      name: "Felix Moreau",
+      role: "The agent",
+      bio: "Represents half the Ashbourne squad, including the goalkeeper. Had the seat beside the chairman.",
+      voice: "Charming, quick, a little too relaxed. Calls everyone 'my friend'. Gets brittle when money comes up.",
+      knows: [
+        "He says the box was too tense, so he watched extra time from the players' lounge bar.",
+        "He says the barman can vouch for him.",
+      ],
+      hides: [
+        "His cover story: he watched all of extra time from the players' lounge bar and never went near the trophy room. He sticks to this.",
+        "If shown the betting slip he concedes he placed a bet, which agents are forbidden to do, but insists a bet is not a murder.",
+      ],
+      testimony: [
+        {
+          clueId: "t_felix_lounge",
+          round: 1,
+          say: "The box was unbearable, my friend, so I watched extra time from the players' lounge with a brandy. Ask the barman. I only heard about poor Victor when the stewards came through.",
+        },
+        {
+          clueId: "t_felix_bet",
+          round: 3,
+          requires: ["c_slip"],
+          say: "All right. I had a little money on penalties. Agents are not supposed to, I know. It is a fine, a suspension perhaps. It is not a reason to kill a man, my friend.",
+        },
+      ],
+      deflect: [
+        "I was in the lounge. Truly, I have nothing to add.",
+        "My friend, I make my living from this club. Why would I harm it?",
+      ],
+    },
+    {
+      id: "tom",
+      name: "Tom Abbott",
+      role: "The groundsman",
+      bio: "Fifty years at Marsh Lane and a key to every door in it. Lang was about to sell the ground.",
+      voice: "Slow, warm, local. Talks about the ground as if it were a person. Unimpressed by anyone in a suit.",
+      knows: [
+        "Lang was selling Marsh Lane to developers, and Tom's cottage with it.",
+        "A floodlight fuse blew at about the ninety-sixth minute. Tom was up at the pylon box until the hundred-and-fourth.",
+        "After hours the trophy room opens with a pass card, not a key, and every swipe prints in the stewards' office.",
+      ],
+      hides: [],
+      testimony: [
+        {
+          clueId: "t_tom_fuse",
+          round: 1,
+          say: "He was selling the ground, and my cottage with it. I'll not pretend I liked him. But a floodlight fuse blew at ninety-six and I was up at the pylon box till a hundred and four. The ball boys watched me do it.",
+        },
+        {
+          clueId: "t_tom_pass",
+          round: 2,
+          say: "My keys are no use on that trophy room at night. It wants a pass card after hours, and every swipe prints out in the stewards' office. If you've not read that log, I should.",
+        },
+      ],
+      deflect: [
+        "Fifty years I've looked after this place. I'd not make a mess in it.",
+        "That's what I know. The grass needs me.",
+      ],
+    },
+  ],
+  locations: [
+    {
+      id: "trophy",
+      name: "Trophy room",
+      blurb: "Glass cabinets, sixty years of silverware, and a chalk outline that was not here this morning.",
+      clues: [
+        { clueId: "c_cup62", round: 1 },
+        { clueId: "c_slip", round: 2 },
+        { clueId: "c_square", round: 3 },
+      ],
+    },
+    {
+      id: "box",
+      name: "Directors' box",
+      blurb: "Padded seats, half-finished drinks, and the best view in the ground.",
+      clues: [
+        { clueId: "c_phone", round: 1 },
+        { clueId: "c_teamsheet", round: 2 },
+      ],
+    },
+    {
+      id: "stewards",
+      name: "Stewards' office",
+      blurb: "A wall of camera screens, a pass-card printer, and a kettle.",
+      clues: [
+        { clueId: "c_cctv", round: 1 },
+        { clueId: "c_doorlog", round: 2 },
+        { clueId: "c_passes", round: 3 },
+      ],
+    },
+    {
+      id: "tunnel",
+      name: "Tunnel and dressing rooms",
+      blurb: "Mud, tape, champagne nobody has opened, and the manager's office.",
+      clues: [
+        { clueId: "c_transfer", round: 1 },
+        { clueId: "c_dismissal", round: 2 },
+      ],
+    },
+    {
+      id: "lounge",
+      name: "Players' lounge",
+      blurb: "A small bar, a big television, and a view of the car park.",
+      clues: [
+        { clueId: "c_bar", round: 1 },
+        { clueId: "c_brochure", round: 2 },
+      ],
+    },
+  ],
+  clues: {
+    c_cup62: {
+      id: "c_cup62",
+      kind: "object",
+      title: "The 1962 cup",
+      text: "The old trophy is back in its cabinet but on the wrong shelf. One corner of its square plinth is dented, and the whole thing has been wiped until it shines.",
+    },
+    c_slip: {
+      id: "c_slip",
+      kind: "document",
+      title: "A betting slip",
+      text: "Crushed in Victor Lang's fist. \"Final to be decided on penalties. Stake £40,000.\" The account name is F. Moreau Sports Management.",
+    },
+    c_square: {
+      id: "c_square",
+      kind: "object",
+      title: "A silk pocket square",
+      text: "Pushed down inside the bowl of the 1962 cup, stiff with drying blood. The corner is embroidered F.M.",
+    },
+    c_phone: {
+      id: "c_phone",
+      kind: "document",
+      title: "Lang's telephone",
+      text: "Left on his seat. An unsent message to the league's integrity unit: \"I have proof our keeper's agent has money on tonight. Meeting him in the trophy room now. He gets one chance to own up.\"",
+    },
+    c_teamsheet: {
+      id: "c_teamsheet",
+      kind: "document",
+      title: "Lang's teamsheet",
+      text: "Scribbled in the margin beside the goalkeeper's name: \"88th minute, why so slow off his line? Ask F.\"",
+    },
+    c_cctv: {
+      id: "c_cctv",
+      kind: "document",
+      title: "The camera record",
+      text: "Every camera in the ground ran all night except one. The trophy corridor camera was unplugged at 9:52 and never plugged back in.",
+    },
+    c_doorlog: {
+      id: "c_doorlog",
+      kind: "document",
+      title: "The trophy room door log",
+      text: "9:49, V. Lang. 9:54, guest pass number 7. Nothing more until the steward at 10:25.",
+    },
+    c_passes: {
+      id: "c_passes",
+      kind: "document",
+      title: "The guest pass sheet",
+      text: "Guest pass number 7, issued at six o'clock to F. Moreau. It was not handed back.",
+    },
+    c_transfer: {
+      id: "c_transfer",
+      kind: "document",
+      title: "Transfer papers",
+      text: "D. Reyes to a rival club, signed by V. Lang on Monday. The player's signature line is blank.",
+    },
+    c_dismissal: {
+      id: "c_dismissal",
+      kind: "document",
+      title: "A dismissal letter",
+      text: "Addressed to C. Ward, dated tomorrow: \"Whatever the result of the final, the board has decided on a change of direction.\"",
+    },
+    c_bar: {
+      id: "c_bar",
+      kind: "testimony",
+      title: "The barman's word",
+      text: "\"I pulled the shutter down at ninety minutes and went to watch from the stand. There was nobody in that lounge for extra time. Nobody.\"",
+    },
+    c_brochure: {
+      id: "c_brochure",
+      kind: "document",
+      title: "A developer's brochure",
+      text: "\"Marsh Lane Gardens: 240 homes.\" The groundsman's cottage is marked for demolition.",
+    },
+    t_danny_sold: {
+      id: "t_danny_sold",
+      kind: "testimony",
+      title: "Danny: sold at half time",
+      text: "He learned at half time that Lang had sold him. He was on the pitch for all of extra time.",
+    },
+    t_danny_seats: {
+      id: "t_danny_seats",
+      kind: "testimony",
+      title: "Danny: two empty seats",
+      text: "At about the hundredth minute both Lang's seat and Felix Moreau's seat in the directors' box were empty.",
+    },
+    t_colette_sacked: {
+      id: "t_colette_sacked",
+      kind: "testimony",
+      title: "Colette: sacked, win or lose",
+      text: "She knew Lang was dismissing her. She was in the technical area throughout, beside the fourth official.",
+    },
+    t_colette_penalties: {
+      id: "t_colette_penalties",
+      kind: "testimony",
+      title: "Colette: \"This one goes to penalties\"",
+      text: "Before kick-off Felix Moreau told her the match would go to penalties.",
+    },
+    t_imran_corridor: {
+      id: "t_imran_corridor",
+      kind: "testimony",
+      title: "Dr Shah: the corridor camera",
+      text: "Between the 98th and 101st minutes he passed the trophy corridor. The door was shut and the camera light was off.",
+    },
+    t_imran_wound: {
+      id: "t_imran_wound",
+      kind: "testimony",
+      title: "Dr Shah: the wound",
+      text: "One blow to the back of the head from something heavy with a square edge, between about 9:55 and 10:05.",
+    },
+    t_felix_lounge: {
+      id: "t_felix_lounge",
+      kind: "testimony",
+      title: "Felix: in the lounge",
+      text: "He says he watched extra time from the players' lounge bar and that the barman can vouch for him.",
+    },
+    t_felix_bet: {
+      id: "t_felix_bet",
+      kind: "testimony",
+      title: "Felix: \"A little money on penalties\"",
+      text: "Shown the slip, he admits he bet on the final going to penalties, which agents are forbidden to do.",
+    },
+    t_tom_fuse: {
+      id: "t_tom_fuse",
+      kind: "testimony",
+      title: "Tom: the floodlight fuse",
+      text: "He was at the pylon fuse box from about the 96th to the 104th minute. Ball boys saw him.",
+    },
+    t_tom_pass: {
+      id: "t_tom_pass",
+      kind: "testimony",
+      title: "Tom: pass cards, not keys",
+      text: "After hours the trophy room opens only with a pass card, and every swipe is printed in the stewards' office.",
+    },
+    d_clock: {
+      id: "d_clock",
+      kind: "document",
+      title: "The referee's timings",
+      text: "Extra time kicked off at 9:45. Second period 10:05 to 10:20. Penalties finished at 10:31.",
+    },
+    d_keeper: {
+      id: "d_keeper",
+      kind: "document",
+      title: "A page from the programme",
+      text: "\"Ashbourne's goalkeeper is represented by F. Moreau Sports Management, as are six of tonight's starting eleven.\"",
+    },
+    d_crowd: {
+      id: "d_crowd",
+      kind: "document",
+      title: "The television director's note",
+      text: "\"Both benches and all twenty-two players in shot throughout extra time. Home doctor leaves frame for three minutes, returns with an ice bucket.\"",
+    },
+    d_ballboy: {
+      id: "d_ballboy",
+      kind: "testimony",
+      title: "A ball boy's word",
+      text: "\"Old Tom was up the ladder at the pylon box for ages, right through the restart. He dropped a fuse and swore.\"",
+    },
+    d_tv: {
+      id: "d_tv",
+      kind: "document",
+      title: "A freeze-frame",
+      text: "Television picture, 100th minute: the directors' box, with two empty seats side by side in the front row.",
+    },
+    d_odds: {
+      id: "d_odds",
+      kind: "document",
+      title: "A bookmaker's list",
+      text: "Cup final, method of victory. Decided on penalties: nine to one.",
+    },
+    d_debt: {
+      id: "d_debt",
+      kind: "document",
+      title: "A solicitor's letter",
+      text: "To F. Moreau: \"Our clients require settlement of £300,000 by the end of the month and will not grant a further extension.\"",
+    },
+    d_steward: {
+      id: "d_steward",
+      kind: "testimony",
+      title: "A steward's word",
+      text: "\"About ten past ten a gent in a camel coat came out of the trophy corridor in a hurry, wiping his hands. No handkerchief in his top pocket, I noticed, and he's the type.\"",
+    },
+    d_feather: {
+      id: "d_feather",
+      kind: "object",
+      title: "A black feather",
+      text: "Lying in the bowl of this year's cup when the ribbons were tied on at noon: one black-and-white feather and a card that reads, \"The Magpie sees.\"",
+    },
+  },
+  dealt: [
+    ["d_clock", "d_keeper", "d_crowd"],
+    ["d_ballboy", "d_tv", "d_odds"],
+    ["d_debt", "d_steward", "d_feather"],
+  ],
+  motives: [
+    { id: "bet", label: "To stop him reporting a fixed bet" },
+    { id: "transfer", label: "To block an unwanted transfer" },
+    { id: "job", label: "To keep a job he was taking away" },
+    { id: "ground", label: "To save the old ground from being sold" },
+  ],
+  methods: [
+    { id: "cup", label: "Struck with the 1962 cup" },
+    { id: "steps", label: "Pushed down the tunnel steps" },
+    { id: "bag", label: "An overdose from the medical bag" },
+    { id: "scarf", label: "Strangled with a club scarf" },
+  ],
+  solution: {
+    culprit: "felix",
+    motive: "bet",
+    method: "cup",
+    story: [
+      "Felix Moreau owed three hundred thousand pounds to people who do not send second letters. He put forty thousand on the final going to penalties, at nine to one, and asked his goalkeeper to be slow off his line in the eighty-eighth minute.",
+      "Victor Lang saw it. He got hold of the slip, and at 9:49 he went down to the trophy room and sent for the man in the next seat, to give him one chance to own up.",
+      "Felix unplugged the corridor camera at 9:52 and swiped in with guest pass number 7 at 9:54. Lang showed him the slip and his telephone. Felix picked up the nearest heavy thing in the room, which was the 1962 cup.",
+      "He wiped the cup with his pocket square, pushed the square down inside the bowl, and put the trophy back on the wrong shelf. He could not get the slip out of Lang's hand.",
+      "The bar he says he was sitting at had been shuttered since the ninetieth minute. The penalties he had paid for were still being taken when the steward opened the door.",
+    ],
+    keyClues: ["c_cup62", "c_phone", "c_doorlog"],
+  },
+  feather:
+    "One thing nobody at Marsh Lane could explain: the feather was in the new cup at noon, ten hours before anyone died. Someone knew.",
+};

@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The spending guards: the model is only ever called when it is switched on and under budget,
+// and any failure falls back to the written line.
+
+const generateText = vi.fn();
+vi.mock("ai", () => ({ generateText: (...a: unknown[]) => generateText(...a) }));
+vi.mock("server-only", () => ({}));
+
+import { halloran } from "@/cases/halloran";
+import { voiceSuspect } from "@/narrator/voice";
+
+const suspect = halloran.suspects[0];
+const ask = () =>
+  voiceSuspect({ c: halloran, suspect, question: "Where were you?", testimony: null, history: [], seed: 0 });
+const scripted = suspect.deflect[0];
+
+describe("suspect voices", () => {
+  beforeEach(() => {
+    generateText.mockReset();
+    generateText.mockResolvedValue({ text: "I was in the drawing room all evening, detective." });
+    (globalThis as { __mnStore?: unknown }).__mnStore = undefined;
+    vi.stubEnv("AI_GATEWAY_API_KEY", "test");
+    vi.stubEnv("MN_SCRIPTED", "");
+    vi.stubEnv("MN_AI_DAILY_LIMIT", "2");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("uses the model when it is on and under budget", async () => {
+    expect(await ask()).toEqual({ text: "I was in the drawing room all evening, detective.", ai: true });
+  });
+
+  it("never hands the model the solution", async () => {
+    await ask();
+    const sent = JSON.stringify(generateText.mock.calls[0][0]);
+    expect(sent).not.toContain(halloran.solution.story[0]);
+    for (const other of halloran.suspects.slice(1)) for (const h of other.hides) expect(sent).not.toContain(h);
+  });
+
+  it("falls back to the written line once the daily budget is spent", async () => {
+    await ask();
+    await ask();
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+    expect(generateText).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back when the kill switch is set", async () => {
+    vi.stubEnv("MN_SCRIPTED", "1");
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it("falls back when the model fails or says nothing", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    generateText.mockRejectedValueOnce(new Error("gateway down"));
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+    generateText.mockResolvedValueOnce({ text: "" });
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+  });
+});

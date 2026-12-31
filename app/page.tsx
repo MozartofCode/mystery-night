@@ -1,69 +1,87 @@
-import Image from "next/image";
+import Link from "next/link";
+import { publicCases } from "@/cases";
+import { Footer } from "@/components/Footer";
+import { HostACase } from "@/components/HostACase";
+import { JoinByCode } from "@/components/JoinByCode";
+import { Record } from "@/components/Record";
+import { Seal } from "@/components/Seal";
+
+const NIGHT = [
+  ["Open a table", "Pick a case and send the link to your friends. Nobody signs up for anything."],
+  ["Investigate", "Three rounds. Each round you get two actions: search a room or question a suspect."],
+  ["Compare notes", "What you find is yours alone. Decide what to put on the table and what to keep."],
+  ["Name the killer", "Everyone seals an answer: who, why and how. Then the envelopes are opened."],
+];
 
 export default function Home() {
+  const cases = publicCases();
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
+        <span className="font-serif text-xl italic">Mystery Night</span>
+        <Link href="/how-to-play" className="text-sm text-chalk/80 underline-offset-4 hover:underline">
+          How to play
+        </Link>
+      </header>
+
+      <main id="main" className="flex-1">
+        <section className="px-5 pt-6 pb-4 sm:pt-12">
+          <div className="paper invitation settle relative mx-auto max-w-[34rem] -rotate-1 px-8 py-12 text-center sm:px-14 sm:py-16">
+            <p className="font-serif text-lg italic text-ink-soft">The pleasure of your company is requested</p>
+            <h1 className="mt-4 font-serif text-[clamp(2.6rem,9vw,4.25rem)] leading-[0.98] font-medium italic tracking-[-0.01em]">
+              You are invited
+              <br />
+              to a murder.
+            </h1>
+            <p className="mx-auto mt-6 max-w-[26rem] text-[1.0625rem] leading-relaxed text-ink-soft">
+              A mystery game for one to eight players. Share a link, question the suspects, and name the killer.
+              Free, in your browser, with nothing to install.
+            </p>
+            <div className="mx-auto mt-8 flex max-w-xs flex-col gap-3">
+              <a href="#cases" className="btn btn-wax">
+                Host a table
+              </a>
+              <JoinByCode />
+            </div>
+            <div className="absolute -right-3 -bottom-5 rotate-12 sm:-right-6">
+              <Seal seal={0} name="M" size={84} />
+            </div>
+          </div>
+        </section>
+
+        <section id="cases" aria-labelledby="cases-title" className="mx-auto mt-20 w-full max-w-5xl scroll-mt-8 px-5">
+          <h2 id="cases-title" className="font-serif text-3xl font-medium sm:text-4xl">
+            Three cases are open tonight
+          </h2>
+          <p className="mt-2 max-w-xl text-chalk/75">
+            Each one is written by hand and has one true answer. Play alone to try it, or bring the table.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <div className="mt-8">
+            <HostACase cases={cases} />
+          </div>
+        </section>
+
+        <section aria-labelledby="night-title" className="mx-auto mt-24 w-full max-w-5xl px-5">
+          <h2 id="night-title" className="font-serif text-3xl font-medium sm:text-4xl">
+            How a night goes
+          </h2>
+          <ol className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {NIGHT.map(([title, body], i) => (
+              <li key={title}>
+                <span className="font-serif text-5xl italic text-brass" aria-hidden>
+                  {i + 1}
+                </span>
+                <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+                <p className="mt-1.5 leading-relaxed text-chalk/75">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <Record cases={cases} />
       </main>
-    </div>
+
+      <Footer />
+    </>
   );
 }

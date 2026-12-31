@@ -1,0 +1,426 @@
+import type { CaseFile } from "@/lib/types";
+
+export const halloran: CaseFile = {
+  id: "halloran",
+  title: "The Last Toast at Halloran House",
+  genre: "Classic mystery",
+  tagline: "Nine o'clock. One silver cup. A host who never finished his speech.",
+  setting: "A country house dinner, October 1934",
+  minutes: 25,
+  felt: "#14382d",
+  victim: "Sir Edmund Halloran, 68, shipping magnate",
+  briefing: [
+    "Halloran House, an October night in 1934. Rain on the long windows, a fire in every grate, and twelve places laid for Sir Edmund Halloran's birthday dinner.",
+    "At nine o'clock exactly Sir Edmund rose, lifted the old silver Halloran cup, and began the family toast. He did not finish it. He was dead before the doctor reached his side.",
+    "The roads are flooded and the constable cannot come before morning. Five people were close enough to do this. You have the night to work out which of them did.",
+  ],
+  roundIntros: [
+    "The household is gathered in the drawing room, pale and talkative. The dining room is as it was left. The study is locked, and Mrs Pryce has gone to find the key.",
+    "Mrs Pryce has found the study key. The storm has brought down a branch outside the conservatory, and the gardener has come in with something to say.",
+    "It is past midnight. Tempers are short and stories are starting to slip. Whatever is still hidden in this house, this is your last chance to find it.",
+  ],
+  suspects: [
+    {
+      id: "vivienne",
+      name: "Lady Vivienne Halloran",
+      role: "The wife",
+      bio: "Married to Sir Edmund for twenty years. Elegant, controlled, and not obviously grieving.",
+      voice: "Cool, precise, upper class. Short sentences. Dislikes being questioned and lets you know it.",
+      knows: [
+        "Edmund was in a foul temper all week about the firm, Bell & Halloran.",
+        "At luncheon Edmund said: 'Monday will settle Marcus, one way or the other.'",
+        "Edmund drank from the silver Halloran cup only for the toast, and nobody else ever touched it.",
+        "She left the drawing room for some air at about a quarter past eight and came back before the gong.",
+      ],
+      hides: [
+        "She was in the rose garden with Dr Crane, with whom she is having an affair. She will not admit this unless shown his letter.",
+      ],
+      testimony: [
+        {
+          clueId: "t_viv_monday",
+          round: 1,
+          say: "Edmund had been unbearable about the firm all week. At luncheon he said, 'Monday will settle Marcus, one way or the other.' I didn't ask what he meant. One didn't.",
+        },
+        {
+          clueId: "t_viv_garden",
+          round: 2,
+          requires: ["c_letter"],
+          say: "Very well. You have read Tobias's letter. I was in the rose garden with him from a quarter past eight until the gong. It is not a thing I am proud of tonight, but it is where we both were.",
+        },
+      ],
+      deflect: [
+        "I have told you what I know. My husband is dead in the next room. Is there anything else?",
+        "I stepped out for air. I was not counting the minutes.",
+      ],
+    },
+    {
+      id: "crane",
+      name: "Dr Tobias Crane",
+      role: "The family doctor",
+      bio: "Sir Edmund's physician for a decade, and a regular at this table. He prescribed the heart drops Sir Edmund took each night.",
+      voice: "Warm, slightly nervous, clinical when he talks medicine. Polishes his spectacles when uncomfortable.",
+      knows: [
+        "The symptoms were those of a massive dose of digitalis, the same drug as Edmund's own heart drops.",
+        "A dose that size acts in roughly half an hour to an hour, so it was taken between about eight and half past.",
+        "His medical bag sat in the cloakroom all evening, unlocked. It held two vials of digitalis tincture when he arrived.",
+        "He was out of the drawing room from about a quarter past eight until the gong.",
+      ],
+      hides: [
+        "He was in the rose garden with Lady Vivienne. He will only admit it if shown his own letter to her.",
+      ],
+      testimony: [
+        {
+          clueId: "t_crane_digitalis",
+          round: 1,
+          say: "It was digitalis, I'd stake my licence on it. The same drug as his heart drops, but ten times the dose. Something that size works in half an hour to an hour. He swallowed it between eight and half past, and my bag was sitting unlocked in the cloakroom the whole time.",
+        },
+        {
+          clueId: "t_crane_garden",
+          round: 2,
+          requires: ["c_letter"],
+          say: "You found the letter. Then you know. I was in the rose garden with Vivienne from a quarter past eight until the gong. I never went near the cloakroom, and neither did she.",
+        },
+      ],
+      deflect: [
+        "I'm a doctor, not a detective. I can tell you what killed him. I can't tell you who.",
+        "I stepped out. A private matter. It has nothing to do with Edmund.",
+      ],
+    },
+    {
+      id: "rosalind",
+      name: "Rosalind Halloran",
+      role: "The daughter",
+      bio: "Sir Edmund's only child, twenty-six, sharp-tongued, and recently engaged to a man her father despised.",
+      voice: "Quick, wry, a little reckless. Uses humour to cover that she is shaken.",
+      knows: [
+        "Her father meant to cut her out of his will over her engagement. She found out on Tuesday.",
+        "She played the piano in the drawing room without a break from ten past eight until the gong.",
+        "Last week Marcus Bell asked her, as if in passing, whether her father ever let anyone else drink from the Halloran cup.",
+      ],
+      hides: ["She would rather not discuss the will, because she knows how it looks."],
+      testimony: [
+        {
+          clueId: "t_ros_piano",
+          round: 1,
+          say: "Yes, Father was cutting me out. I knew, and I was furious. But I was at the piano from ten past eight until the gong, and every person in that room had to listen to me.",
+        },
+        {
+          clueId: "t_ros_cup",
+          round: 2,
+          say: "Here's an odd thing. Last week Marcus asked me whether Father ever let anyone else drink from the Halloran cup. I said never, it's practically a relic. He just nodded and changed the subject.",
+        },
+      ],
+      deflect: [
+        "I've told you where I was. Ask the piano.",
+        "If I'd wanted him dead I'd have waited until after he'd changed his mind, not before.",
+      ],
+    },
+    {
+      id: "marcus",
+      name: "Marcus Bell",
+      role: "The business partner",
+      bio: "Co-founder of Bell & Halloran. Charming, generous with the port, and seated at Sir Edmund's right hand.",
+      voice: "Smooth, hearty, salesman's charm. Gets clipped and formal when pressed on money.",
+      knows: [
+        "He says he took a trunk call from the Lisbon office on the hall telephone at about half past eight.",
+        "He says the firm is sound and Edmund was merely tired.",
+      ],
+      hides: [
+        "His cover story: he was on the telephone in the hall and never went near the cloakroom or the dining room before the gong. He sticks to this.",
+        "If shown the audit letter he concedes the books are in a poor state, but insists that is not murder.",
+      ],
+      testimony: [
+        {
+          clueId: "t_marcus_call",
+          round: 1,
+          say: "I was on the hall telephone from about half past eight. Trunk call from the Lisbon office, shocking line. I came in at the gong with everyone else. Poor Edmund.",
+        },
+        {
+          clueId: "t_marcus_books",
+          round: 3,
+          requires: ["c_audit"],
+          say: "All right. The books are not what they should be, and Edmund knew it. A man can be bad with money without being a murderer. I was on the telephone.",
+        },
+      ],
+      deflect: [
+        "I've said where I was. I'd rather remember Edmund than be cross-examined about him.",
+        "The firm is perfectly sound. I really don't see the relevance.",
+      ],
+    },
+    {
+      id: "agnes",
+      name: "Mrs Agnes Pryce",
+      role: "The housekeeper",
+      bio: "Thirty years in service at Halloran House. She laid the table tonight and misses nothing.",
+      voice: "Plain, dry, respectful but unafraid. Calls people 'sir' and 'madam' and says exactly what she saw.",
+      knows: [
+        "She polished the Halloran cup and set it at Sir Edmund's place at half past eight. It was clean and dry.",
+        "From then until the gong the dining room was empty and unwatched.",
+        "At a quarter past eight she saw Mr Bell come out of the cloakroom, though his coat was hanging in the hall.",
+        "Nobody used the hall telephone all evening. She was in and out of the hall the whole time.",
+      ],
+      hides: [],
+      testimony: [
+        {
+          clueId: "t_agnes_cup",
+          round: 1,
+          say: "I polished the cup myself and set it at his place at half past eight, clean and dry. After that the dining room stood empty until the gong. Anyone could have walked in.",
+        },
+        {
+          clueId: "t_agnes_cloak",
+          round: 2,
+          requires: ["c_bag"],
+          say: "The doctor's bag, forced? Then I'd best say it. At a quarter past eight I saw Mr Bell come out of the cloakroom. I thought it odd. His coat was hanging in the hall.",
+        },
+      ],
+      deflect: [
+        "I've told you what I saw, and I don't embroider.",
+        "That's all I know, and I'll thank you not to put words in my mouth.",
+      ],
+    },
+  ],
+  locations: [
+    {
+      id: "dining",
+      name: "Dining room",
+      blurb: "Twelve places, one overturned chair, and the silver cup where it fell.",
+      clues: [
+        { clueId: "c_cup", round: 1 },
+        { clueId: "c_decanter", round: 2 },
+      ],
+    },
+    {
+      id: "cloakroom",
+      name: "Cloakroom",
+      blurb: "Coats, umbrellas, and the doctor's black bag on the bench.",
+      clues: [{ clueId: "c_bag", round: 1 }],
+    },
+    {
+      id: "drawing",
+      name: "Drawing room",
+      blurb: "Where the guests waited for the gong. A piano, a fire, a writing desk.",
+      clues: [{ clueId: "c_letter", round: 1 }],
+    },
+    {
+      id: "study",
+      name: "Study",
+      blurb: "Sir Edmund's room. Locked until Mrs Pryce finds the key.",
+      clues: [
+        { clueId: "c_will", round: 2 },
+        { clueId: "c_audit", round: 2 },
+        { clueId: "c_ashes", round: 3 },
+      ],
+    },
+    {
+      id: "conservatory",
+      name: "Conservatory",
+      blurb: "Glass, ferns and wet stone, with a door onto the garden.",
+      clues: [
+        { clueId: "c_vial", round: 2 },
+        { clueId: "c_glove", round: 3 },
+      ],
+    },
+  ],
+  clues: {
+    c_cup: {
+      id: "c_cup",
+      kind: "object",
+      title: "The Halloran cup",
+      text: "The silver cup Sir Edmund drank from. A bitter-smelling film clings to the inside. Nobody else at the table had a cup like it.",
+    },
+    c_decanter: {
+      id: "c_decanter",
+      kind: "object",
+      title: "The port decanter",
+      text: "Half empty. Every guest was served from it for the toast, and nobody else is ill. Whatever killed him was not in the port.",
+    },
+    c_bag: {
+      id: "c_bag",
+      kind: "object",
+      title: "The doctor's bag",
+      text: "The clasp has been forced with something thin. The rack inside holds one vial of digitalis tincture and one empty slot.",
+    },
+    c_letter: {
+      id: "c_letter",
+      kind: "document",
+      title: "A letter in the writing desk",
+      text: "\"V, the rose garden at a quarter past eight. I cannot sit through another dinner pretending. Yours, T.\" The hand matches the doctor's prescriptions.",
+    },
+    c_will: {
+      id: "c_will",
+      kind: "document",
+      title: "A draft will",
+      text: "Unsigned, dated this week. It removes Rosalind entirely. The solicitor's note says Sir Edmund would sign \"after the birthday\".",
+    },
+    c_audit: {
+      id: "c_audit",
+      kind: "document",
+      title: "A letter to the auditors",
+      text: "Sir Edmund's copy: \"You will begin on Monday and you will see every ledger. M. has had his last chance to explain the Lisbon account.\"",
+    },
+    c_ashes: {
+      id: "c_ashes",
+      kind: "object",
+      title: "Ashes in the study grate",
+      text: "Half-burned ledger pages on Bell & Halloran paper. The legible columns are from the Lisbon account. The study was locked, but the garden window is unlatched.",
+    },
+    c_vial: {
+      id: "c_vial",
+      kind: "object",
+      title: "An empty vial",
+      text: "Pushed into the soil of a fern pot by the garden door. The label reads Tinct. Digitalis, in Dr Crane's chemist's print. It is quite empty.",
+    },
+    c_glove: {
+      id: "c_glove",
+      kind: "object",
+      title: "A gentleman's glove",
+      text: "A white evening glove behind the same fern pot, the fingertips stained a bitter brown. The cuff is stitched with the initials M.B.",
+    },
+    t_viv_monday: {
+      id: "t_viv_monday",
+      kind: "testimony",
+      title: "Lady Vivienne: \"Monday will settle Marcus\"",
+      text: "At luncheon Sir Edmund said: \"Monday will settle Marcus, one way or the other.\"",
+    },
+    t_viv_garden: {
+      id: "t_viv_garden",
+      kind: "testimony",
+      title: "Lady Vivienne: the rose garden",
+      text: "She admits she was in the rose garden with Dr Crane from a quarter past eight until the gong.",
+    },
+    t_crane_digitalis: {
+      id: "t_crane_digitalis",
+      kind: "testimony",
+      title: "Dr Crane: digitalis",
+      text: "Cause of death is a massive dose of digitalis, swallowed between eight and half past. His bag sat unlocked in the cloakroom all evening.",
+    },
+    t_crane_garden: {
+      id: "t_crane_garden",
+      kind: "testimony",
+      title: "Dr Crane: the rose garden",
+      text: "He admits he was in the rose garden with Lady Vivienne from a quarter past eight until the gong, nowhere near the cloakroom.",
+    },
+    t_ros_piano: {
+      id: "t_ros_piano",
+      kind: "testimony",
+      title: "Rosalind: at the piano",
+      text: "She knew about the will, and says she played the piano without a break from ten past eight until the gong.",
+    },
+    t_ros_cup: {
+      id: "t_ros_cup",
+      kind: "testimony",
+      title: "Rosalind: Marcus asked about the cup",
+      text: "Last week Marcus Bell asked her whether her father ever let anyone else drink from the Halloran cup.",
+    },
+    t_marcus_call: {
+      id: "t_marcus_call",
+      kind: "testimony",
+      title: "Marcus Bell: the Lisbon call",
+      text: "He says he was on the hall telephone with the Lisbon office from about half past eight until the gong.",
+    },
+    t_marcus_books: {
+      id: "t_marcus_books",
+      kind: "testimony",
+      title: "Marcus Bell: the books",
+      text: "Shown the audit letter, he concedes the firm's books are \"not what they should be\" and that Sir Edmund knew.",
+    },
+    t_agnes_cup: {
+      id: "t_agnes_cup",
+      kind: "testimony",
+      title: "Mrs Pryce: the cup was clean",
+      text: "She set the cup out clean at half past eight. The dining room then stood empty until the gong.",
+    },
+    t_agnes_cloak: {
+      id: "t_agnes_cloak",
+      kind: "testimony",
+      title: "Mrs Pryce: Mr Bell in the cloakroom",
+      text: "At a quarter past eight she saw Marcus Bell leave the cloakroom, though his coat was hanging in the hall.",
+    },
+    d_menu: {
+      id: "d_menu",
+      kind: "document",
+      title: "The menu card",
+      text: "\"Nine o'clock: the family toast.\" In pencil beneath, in Sir Edmund's hand: \"From the cup, as always.\"",
+    },
+    d_seating: {
+      id: "d_seating",
+      kind: "document",
+      title: "The seating plan",
+      text: "Marcus Bell at Sir Edmund's right hand. Lady Vivienne at the far end. Dr Crane beside Rosalind.",
+    },
+    d_piano: {
+      id: "d_piano",
+      kind: "testimony",
+      title: "A guest's remark",
+      text: "\"That girl played Chopin from ten past eight until the gong and never once stopped. I wished she would.\"",
+    },
+    d_exchange: {
+      id: "d_exchange",
+      kind: "document",
+      title: "A note from the telephone exchange",
+      text: "The village operator, asked by the butler: \"No trunk call was put through to Halloran House this evening. Not from Lisbon, not from anywhere.\"",
+    },
+    d_gardener: {
+      id: "d_gardener",
+      kind: "testimony",
+      title: "The gardener's word",
+      text: "\"A lady and a gentleman in the rose garden, half past eight or so, under one umbrella. He had spectacles. They weren't looking at the roses.\"",
+    },
+    d_dose: {
+      id: "d_dose",
+      kind: "document",
+      title: "A page from the doctor's handbook",
+      text: "\"Digitalis in gross overdose: collapse within the hour.\" A drink taken at nine could not have killed by five past. The poison was waiting in the cup.",
+    },
+    d_bank: {
+      id: "d_bank",
+      kind: "document",
+      title: "A bank notice",
+      text: "Addressed to M. Bell, Esq., found in his overcoat: his personal account is overdrawn by four thousand pounds and \"no further credit can be extended\".",
+    },
+    d_pressed: {
+      id: "d_pressed",
+      kind: "testimony",
+      title: "The footman's word",
+      text: "\"Mr Bell came in to dinner with one glove, sir. I noticed because he kept that hand in his pocket through the soup.\"",
+    },
+    d_feather: {
+      id: "d_feather",
+      kind: "object",
+      title: "A black feather",
+      text: "Tucked under Sir Edmund's plate before anyone sat down: one black-and-white feather and a card that reads, \"The Magpie sees.\" Nobody admits to putting it there.",
+    },
+  },
+  dealt: [
+    ["d_menu", "d_seating", "d_piano"],
+    ["d_exchange", "d_gardener", "d_dose"],
+    ["d_bank", "d_pressed", "d_feather"],
+  ],
+  motives: [
+    { id: "audit", label: "To stop Monday's audit of the firm" },
+    { id: "will", label: "To inherit before the will was changed" },
+    { id: "affair", label: "To be free to marry a lover" },
+    { id: "grudge", label: "To settle an old grudge from below stairs" },
+  ],
+  methods: [
+    { id: "cup", label: "Heart medicine poured into the silver cup" },
+    { id: "port", label: "Poison in the port decanter" },
+    { id: "drops", label: "His nightly heart drops, tampered with earlier" },
+    { id: "food", label: "Something in the dinner itself" },
+  ],
+  solution: {
+    culprit: "marcus",
+    motive: "audit",
+    method: "cup",
+    story: [
+      "Marcus Bell had been bleeding the Lisbon account for two years. On Monday the auditors would have found it, and Sir Edmund had made it plain there would be no more chances.",
+      "At a quarter past eight, while the doctor and Lady Vivienne were in the rose garden and Rosalind was at the piano, Bell forced the doctor's bag in the cloakroom and took a vial of digitalis. Mrs Pryce saw him come out.",
+      "At half past eight the cup was set out, clean. Bell said he was taking a call from Lisbon. There was no call. He walked into the empty dining room and emptied the vial into the one cup only Sir Edmund would drink from.",
+      "He pushed the vial and his stained glove into a fern pot in the conservatory, slipped through the garden window to burn the Lisbon ledgers in the study grate, and came in to dinner with one hand in his pocket.",
+      "At nine o'clock Sir Edmund raised the Halloran cup, and Marcus Bell, at his right hand, raised his glass with everyone else.",
+    ],
+    keyClues: ["c_cup", "c_bag", "c_audit"],
+  },
+  feather:
+    "One thing nobody at Halloran House could explain: the feather under the plate was there before the poison was. Someone knew.",
+};
