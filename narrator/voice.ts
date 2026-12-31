@@ -2,16 +2,27 @@
 // it never sees the solution, so it has nothing to leak, and the evidence a player earns
 // (the testimony card) comes from the case file whatever the model says.
 import "server-only";
-import { generateText } from "ai";
+import { createGroq } from "@ai-sdk/groq";
+import { generateText, type LanguageModel } from "ai";
 import { intEnv, today } from "@/lib/server";
 import { store } from "@/lib/store";
 import type { CaseFile, Suspect, Testimony } from "@/lib/types";
 
-const MODEL = process.env.MN_MODEL || "anthropic/claude-haiku-5.5";
+// Two ways to reach a model. A Groq key (free tier) is used when present; otherwise the
+// Vercel AI Gateway, which needs AI_GATEWAY_API_KEY locally or MN_USE_GATEWAY=1 on Vercel
+// (the gateway signs in by itself there, but only for accounts with billing set up).
+const GROQ_MODEL = process.env.MN_GROQ_MODEL || "openai/gpt-oss-20b";
+const GATEWAY_MODEL = process.env.MN_MODEL || "anthropic/claude-haiku-5.5";
+
+function provider(): "groq" | "gateway" | null {
+  if (process.env.MN_SCRIPTED === "1") return null;
+  if (process.env.GROQ_API_KEY) return "groq";
+  if (process.env.AI_GATEWAY_API_KEY || process.env.MN_USE_GATEWAY === "1") return "gateway";
+  return null;
+}
 
 export function aiVoicesOn(): boolean {
-  if (process.env.MN_SCRIPTED === "1") return false;
-  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL);
+  return provider() !== null;
 }
 
 export function scriptedAnswer(s: Suspect, t: Testimony | null, seed: number): string {
@@ -65,7 +76,8 @@ export async function voiceSuspect(args: {
 }): Promise<{ text: string; ai: boolean }> {
   const { c, suspect, question, testimony, history, seed } = args;
   const scripted = { text: scriptedAnswer(suspect, testimony, seed), ai: false };
-  if (!aiVoicesOn()) return scripted;
+  const via = provider();
+  if (!via) return scripted;
   try {
     // Daily spending guard. Once the day's calls are used up, suspects fall back to their script.
     if (!(await store().hit(`ai:${today()}`, intEnv("MN_AI_DAILY_LIMIT", 1500)))) return scripted;
@@ -74,10 +86,12 @@ export async function voiceSuspect(args: {
       .map((h) => `Detective: ${h.q}\nYou: ${h.a}`)
       .join("\n\n");
     const { text } = await generateText({
-      model: MODEL,
+      model: via === "groq" ? (createGroq({ apiKey: process.env.GROQ_API_KEY })(GROQ_MODEL) as LanguageModel) : GATEWAY_MODEL,
+      // Groq's open models think before answering: keep that short and out of the reply.
+      providerOptions: via === "groq" ? { groq: { reasoningEffort: "low", reasoningFormat: "hidden" } } : undefined,
       instructions: instructions(c, suspect, testimony),
       prompt: `${past ? `Earlier in this conversation:\n${past}\n\n` : ""}The detective asks: ${question}`,
-      maxOutputTokens: 220,
+      maxOutputTokens: via === "groq" ? 600 : 220,
       temperature: 0.7,
       maxRetries: 1,
       abortSignal: AbortSignal.timeout(12_000),

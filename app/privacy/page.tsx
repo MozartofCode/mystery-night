@@ -54,9 +54,11 @@ export default function Privacy() {
           <strong>Supabase</strong> hosts the database that holds open tables for up to 24 hours.
         </li>
         <li>
-          <strong>An AI model provider, through Vercel AI Gateway.</strong> When you question a suspect, the text of
-          your question and that suspect&rsquo;s recent answers are sent to an AI model to write the reply. Your name
-          is not sent. Please do not type personal or sensitive information into questions or table talk.
+          <strong>Groq, an AI model provider.</strong> When you question a suspect, the text of your question
+          and that suspect&rsquo;s recent answers are sent to an AI model hosted by Groq to write the reply. Your
+          name is not sent. Groq says it does not keep this text by default, but may log it for up to 30 days to
+          investigate faults or abuse. Please do not type personal or sensitive information into questions or
+          table talk.
         </li>
       </ul>
 

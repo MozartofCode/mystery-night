@@ -78,6 +78,6 @@ For anything deeper (how many tables finish, average table size), add a small co
 
 ## When it grows
 
-- Watch the AI Gateway spend and the daily limit; raise `MN_AI_DAILY_LIMIT` on purpose, not by accident.
+- Watch the AI provider's usage page and the daily limit; raise `MN_AI_DAILY_LIMIT` on purpose, not by accident.
 - Have the privacy and terms pages reviewed.
 - If you ever charge, charge the host for extra cases, never the guests. Guests playing free is what makes each game an advertisement.

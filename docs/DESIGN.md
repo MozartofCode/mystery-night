@@ -19,7 +19,7 @@ Most AI story apps are one person typing to one character with no rules and no e
 ```
 Browser  ──►  Next.js route handlers  ──►  Store (memory or Supabase)
    ▲                 │   │
-   │                 │   └──►  AI Gateway (suspect voices only)
+   │                 │   └──►  AI model (suspect voices only)
    └── "changed" ping (Supabase Realtime), then refetch own view
 ```
 
@@ -107,3 +107,7 @@ The only real cost is AI calls, and the only way to cause many is to open many t
 The advisor flags the four `mn_*` functions as "security definer functions callable without signing in". That is the design, not an oversight: they are the only door into the private schema, and each one refuses to run without the server secret. The "row-level security on, no policies" notices on the `mn` tables are also intended; no policy means no direct access for anyone.
 
 The database can be shared with other projects. Everything Mystery Night owns is the `mn` schema, the four `public.mn_*` functions and one scheduled job called `mn-cleanup`.
+
+## Which AI model
+
+Suspect voices use a Groq key when `GROQ_API_KEY` is set (the live site does, on Groq's free tier), and can use Vercel AI Gateway instead. Free tiers have tight rate limits; when one is hit the call fails and the suspect uses the written line, so players see a plainer answer rather than an error. If the game outgrows the free tier, move to a paid tier or the gateway by changing environment variables only.

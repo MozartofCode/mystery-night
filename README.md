@@ -44,8 +44,10 @@ Copy `.env.example` to `.env.local`. All are optional locally.
 | `NEXT_PUBLIC_SITE_URL` | Public address, used for share links and the share image |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. If set, shown on the privacy and terms pages |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MN_SERVER_SECRET` | Set all three to store tables in Supabase instead of memory |
-| `AI_GATEWAY_API_KEY` | Turns AI voices on locally. Not needed on Vercel, where the gateway signs in by itself |
-| `MN_MODEL` | Gateway model id for suspect voices |
+| `GROQ_API_KEY` | Turns AI voices on using Groq (free tier). Used first when set |
+| `MN_GROQ_MODEL` | Groq model id (default `openai/gpt-oss-20b`) |
+| `AI_GATEWAY_API_KEY`, `MN_USE_GATEWAY` | Alternative: Vercel AI Gateway. Set the key locally, or `MN_USE_GATEWAY=1` on Vercel (needs billing set up on the Vercel account) |
+| `MN_MODEL` | Gateway model id |
 | `MN_SCRIPTED` | `1` turns AI voices off everywhere (kill switch) |
 | `MN_AI_DAILY_LIMIT` | AI answers allowed per day before suspects fall back to written lines (default 1500) |
 | `MN_ROOMS_PER_VISITOR`, `MN_ROOMS_PER_DAY` | Daily caps on tables opened (defaults 20 and 3000) |
@@ -62,7 +64,7 @@ The app is a standard Next.js project and deploys to Vercel as is.
    values (1, encode(sha256(convert_to('YOUR-SECRET', 'utf8')), 'hex'));
    ```
 
-3. **Vercel.** Create a project from this folder and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MN_SERVER_SECRET` and `NEXT_PUBLIC_SITE_URL`. Turn on Web Analytics. AI Gateway and BotID need no keys on Vercel.
+3. **Vercel.** Create a project from this folder and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MN_SERVER_SECRET` and `NEXT_PUBLIC_SITE_URL`. Add `GROQ_API_KEY` for AI voices. Turn on Web Analytics. BotID needs no key on Vercel.
 4. **Check.** Open a table on the live site, join from a second browser, play to the reveal.
 
 A single server instance can run without Supabase, but on Vercel the database is required: requests land on different instances, and memory is not shared between them.

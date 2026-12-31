@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const generateText = vi.fn();
 vi.mock("ai", () => ({ generateText: (...a: unknown[]) => generateText(...a) }));
 vi.mock("server-only", () => ({}));
+vi.mock("@ai-sdk/groq", () => ({ createGroq: () => (id: string) => `groq:${id}` }));
 
 import { halloran } from "@/cases/halloran";
 import { voiceSuspect } from "@/narrator/voice";
@@ -21,6 +22,8 @@ describe("suspect voices", () => {
     generateText.mockResolvedValue({ text: "I was in the drawing room all evening, detective." });
     (globalThis as { __mnStore?: unknown }).__mnStore = undefined;
     vi.stubEnv("AI_GATEWAY_API_KEY", "test");
+    vi.stubEnv("GROQ_API_KEY", "");
+    vi.stubEnv("MN_USE_GATEWAY", "");
     vi.stubEnv("MN_SCRIPTED", "");
     vi.stubEnv("MN_AI_DAILY_LIMIT", "2");
   });
@@ -28,6 +31,16 @@ describe("suspect voices", () => {
 
   it("uses the model when it is on and under budget", async () => {
     expect(await ask()).toEqual({ text: "I was in the drawing room all evening, detective.", ai: true });
+  });
+
+  it("prefers a Groq key when one is set, and stays silent with no provider", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test");
+    expect((await ask()).ai).toBe(true);
+    expect(generateText.mock.calls[0][0].model).toBe("groq:openai/gpt-oss-20b");
+    vi.stubEnv("GROQ_API_KEY", "");
+    vi.stubEnv("AI_GATEWAY_API_KEY", "");
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+    expect(generateText).toHaveBeenCalledTimes(1);
   });
 
   it("never hands the model the solution", async () => {
