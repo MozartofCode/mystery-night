@@ -31,7 +31,7 @@ Open http://localhost:3000. With no environment variables set, tables are held i
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm test` | Unit tests: rules, case files, privacy of clues, spending guards |
-| `npm run test:e2e` | Browser tests: a full three-player game at desktop and phone sizes. Uses the dev server on port 3000 if one is running, otherwise starts one. First run: `npx playwright install chromium` |
+| `npm run test:e2e` | Browser tests: a full three-player game at desktop and phone sizes. They expect written suspect lines (`MN_SCRIPTED=1`) and cannot open tables on the live site, where the bot check stops them. Uses the dev server on port 3000 if one is running, otherwise starts one. First run: `npx playwright install chromium` |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types and run TypeScript |
 
@@ -81,7 +81,7 @@ A case is one TypeScript file in `cases/`. Copy an existing one, then:
 
 ## Promo material
 
-`node promo/shots.mjs promo/shots` plays a solo game on a phone-sized screen against the running dev server and saves a screenshot of every stage.
+The two videos in `promo/` are cut from a real recorded game: `node promo/record.mjs` records it and `node promo/build.mjs <app-url> <address>` cuts it (both need `ffmpeg`). `node promo/shots.mjs promo/shots` plays a solo game on a phone-sized screen against the running dev server and saves a screenshot of every stage.
 
 ## Project layout
 
