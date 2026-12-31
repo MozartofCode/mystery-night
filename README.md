@@ -45,7 +45,7 @@ Copy `.env.example` to `.env.local`. All are optional locally.
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. If set, shown on the privacy and terms pages |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MN_SERVER_SECRET` | Set all three to store tables in Supabase instead of memory |
 | `GROQ_API_KEY` | Turns AI voices on using Groq (free tier). Used first when set |
-| `MN_GROQ_MODEL` | Groq model id (default `openai/gpt-oss-20b`) |
+| `MN_GROQ_MODEL` | Groq model id (default `openai/gpt-oss-120b`) |
 | `AI_GATEWAY_API_KEY`, `MN_USE_GATEWAY` | Alternative: Vercel AI Gateway. Set the key locally, or `MN_USE_GATEWAY=1` on Vercel (needs billing set up on the Vercel account) |
 | `MN_MODEL` | Gateway model id |
 | `MN_SCRIPTED` | `1` turns AI voices off everywhere (kill switch) |

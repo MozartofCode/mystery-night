@@ -11,7 +11,7 @@ import type { CaseFile, Suspect, Testimony } from "@/lib/types";
 // Two ways to reach a model. A Groq key (free tier) is used when present; otherwise the
 // Vercel AI Gateway, which needs AI_GATEWAY_API_KEY locally or MN_USE_GATEWAY=1 on Vercel
 // (the gateway signs in by itself there, but only for accounts with billing set up).
-const GROQ_MODEL = process.env.MN_GROQ_MODEL || "openai/gpt-oss-20b";
+const GROQ_MODEL = process.env.MN_GROQ_MODEL || "openai/gpt-oss-120b";
 const GATEWAY_MODEL = process.env.MN_MODEL || "anthropic/claude-haiku-5.5";
 
 function provider(): "groq" | "gateway" | null {
@@ -51,8 +51,8 @@ Rules you never break:
 - Keep it suitable for ages 13 and up.
 ${
   t
-    ? `\nIn this answer you must clearly state the following, in your own voice, whatever was asked:\n"${t.say}"`
-    : `\nYou have nothing new to add tonight. Answer from the facts above, or decline in character.`
+    ? `\nFor this answer, reply with ONE short sentence of at most 20 words: your reaction, in character, to what the detective just asked. Put no facts in it. The game adds your testimony straight after, which is:\n"${t.say}"\nDo not repeat or paraphrase that testimony.`
+    : `\nYou have no new testimony for this question. Answer in character from the facts above. If the question is about something you do not know, say so with some personality and steer back to what you did see tonight. Never answer with only "I do not know."`
 }`;
 }
 
@@ -97,6 +97,8 @@ export async function voiceSuspect(args: {
       abortSignal: AbortSignal.timeout(12_000),
     });
     const out = tidy(text);
+    // The clue itself always comes from the case file: the model only supplies the lead-in.
+    if (testimony) return { text: out.length > 3 && out.length <= 160 ? `${out} ${testimony.say}` : testimony.say, ai: true };
     return out.length > 10 ? { text: out, ai: true } : scripted;
   } catch (e) {
     console.error("voice fallback:", e instanceof Error ? e.message : e);

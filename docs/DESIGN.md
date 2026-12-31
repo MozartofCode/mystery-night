@@ -33,7 +33,7 @@ Why a document and not tables for players, events and votes: a room is small, sh
 
 Each case is hand-written data: the solution, the suspects, the locations, every clue. The rules engine decides what a player finds and when.
 
-The AI does one job: when a player questions a suspect, it phrases the answer in that suspect's voice. It is given that one suspect's notes and, if the player has earned it, the specific fact to reveal. It is never given the solution, so it has nothing to leak, and it cannot hand out evidence, because evidence is a card and cards come from the engine.
+The AI does one job: when a player questions a suspect, it phrases the answer in that suspect's voice. It is given that one suspect's notes. When the player has earned a piece of testimony, the model writes only a one-line reaction and the game appends the testimony word for word from the case file, so a weak or distracted model can never drop a clue. It is never given the solution, so it has nothing to leak, and it cannot hand out evidence, because evidence is a card and cards come from the engine.
 
 Consequences:
 

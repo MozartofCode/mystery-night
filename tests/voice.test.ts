@@ -36,11 +36,21 @@ describe("suspect voices", () => {
   it("prefers a Groq key when one is set, and stays silent with no provider", async () => {
     vi.stubEnv("GROQ_API_KEY", "test");
     expect((await ask()).ai).toBe(true);
-    expect(generateText.mock.calls[0][0].model).toBe("groq:openai/gpt-oss-20b");
+    expect(generateText.mock.calls[0][0].model).toBe("groq:openai/gpt-oss-120b");
     vi.stubEnv("GROQ_API_KEY", "");
     vi.stubEnv("AI_GATEWAY_API_KEY", "");
     expect(await ask()).toEqual({ text: scripted, ai: false });
     expect(generateText).toHaveBeenCalledTimes(1);
+  });
+
+  it("always delivers the clue word for word, whatever the model says", async () => {
+    const withClue = halloran.suspects.find((x) => x.testimony.length > 0)!;
+    const testimony = withClue.testimony[0];
+    const args = { c: halloran, suspect: withClue, question: "Well?", testimony, history: [], seed: 0 };
+    generateText.mockResolvedValueOnce({ text: "If you must ask." });
+    expect((await voiceSuspect(args)).text).toBe(`If you must ask. ${testimony.say}`);
+    generateText.mockResolvedValueOnce({ text: "" });
+    expect((await voiceSuspect(args)).text).toBe(testimony.say);
   });
 
   it("never hands the model the solution", async () => {
