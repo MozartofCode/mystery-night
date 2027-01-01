@@ -68,7 +68,7 @@ Rules you never break:
 - Keep it suitable for ages 13 and up.
 ${
   t
-    ? `\nFor this answer, reply with ONE short sentence of at most 20 words: your reaction, in character, to what the detective just asked. Put no facts in it. The game adds your testimony straight after, which is:\n"${t.say}"\nDo not repeat or paraphrase that testimony.`
+    ? `\nFor this answer, reply with ONE short sentence of at most 20 words: your reaction, in character, to what the detective just asked, leading naturally into your testimony. You are about to answer, so do not refuse, hold back, or say you have already answered. Do not call the detective sir or madam. Put no facts in it. The game adds your testimony straight after, which is:\n"${t.say}"\nDo not repeat or paraphrase that testimony.`
     : `\nYou have no new testimony for this question. Answer in character from the facts above. If the question is about something you do not know, say so with some personality and steer back to what you did see tonight. Never answer with only "I do not know."`
 }`;
 }

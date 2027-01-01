@@ -31,7 +31,7 @@ Open http://localhost:3000. With no environment variables set, tables are held i
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm test` | Unit tests: rules, case files, privacy of clues, spending guards |
-| `npm run test:e2e` | Browser tests: a full three-player game at desktop and phone sizes. They expect written suspect lines (`MN_SCRIPTED=1`) and cannot open tables on the live site, where the bot check stops them. Uses the dev server on port 3000 if one is running, otherwise starts one. First run: `npx playwright install chromium` |
+| `npm run test:e2e` | Browser tests: a full three-player game at desktop and phone sizes. They expect written suspect lines (`MN_SCRIPTED=1`) and cannot open tables on the live site, where the bot check stops them. To play a whole game on the live site, open a table by hand and run `node tests/live.mjs` (see the top of that file). Uses the dev server on port 3000 if one is running, otherwise starts one. First run: `npx playwright install chromium` |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types and run TypeScript |
 
