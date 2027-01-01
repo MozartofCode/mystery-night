@@ -47,7 +47,6 @@ next-env.d.ts
 test-results
 playwright-report
 promo/raw
-promo/shots
 
 # local editor and agent settings
 .claude/
