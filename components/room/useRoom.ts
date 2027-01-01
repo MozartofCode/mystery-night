@@ -20,6 +20,9 @@ export type RoomState =
 
 type ViewReply = { joined: boolean; unchanged?: boolean; view?: RoomView; lobby?: LobbyInfo };
 
+/** The free AI allowance is used up: for a few minutes, or for the rest of the day. */
+export type Notice = "soon" | "tomorrow";
+
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -29,6 +32,8 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export function useRoom(code: string) {
   const [state, setState] = useState<RoomState>({ status: "loading" });
   const [offline, setOffline] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const told = useRef(new Set<Notice>());
   const version = useRef(0);
   const inFlight = useRef(false);
   const again = useRef(false);
@@ -106,9 +111,18 @@ export function useRoom(code: string) {
   /** Do something at the table. Resolves to an error message, or null when it worked. */
   const act = useCallback(
     async (body: Record<string, unknown>): Promise<string | null> => {
-      const res = await api<{ view: RoomView }>(`/api/rooms/${code}/act`, { body, token: getToken(code) });
+      const res = await api<{ view: RoomView; notice?: Notice }>(`/api/rooms/${code}/act`, {
+        body,
+        token: getToken(code),
+      });
       if (!res.ok) return res.error;
       accept(res.data.view);
+      // Say it once per kind, not after every question.
+      const n = res.data.notice;
+      if (n && !told.current.has(n)) {
+        told.current.add(n);
+        setNotice(n);
+      }
       return null;
     },
     [code, accept],
@@ -125,5 +139,7 @@ export function useRoom(code: string) {
     [code, refresh],
   );
 
-  return { state, offline, act, join };
+  const dismissNotice = useCallback(() => setNotice(null), []);
+
+  return { state, offline, notice, dismissNotice, act, join };
 }

@@ -21,6 +21,23 @@ function provider(): "groq" | "gateway" | null {
   return null;
 }
 
+/** Why a suspect answered from the script although AI voices are on: back in minutes, or not until tomorrow. */
+export type VoiceLimit = "soon" | "tomorrow";
+
+// After the provider says "too many requests" we stop calling it for a while, so players get
+// the written line at once instead of waiting on a call that is going to be refused.
+type Pause = { until: number; kind: VoiceLimit };
+const g = globalThis as { __mnVoicePause?: Pause };
+
+function limitFrom(e: unknown): Pause | null {
+  const top = e as { statusCode?: number; responseHeaders?: Record<string, string>; lastError?: unknown };
+  const err = (top?.lastError ?? top) as typeof top;
+  if (err?.statusCode !== 429) return null;
+  const wait = Number(err.responseHeaders?.["retry-after"]);
+  const seconds = Number.isFinite(wait) && wait > 0 ? wait : 60;
+  return { until: Date.now() + Math.min(seconds, 900) * 1000, kind: seconds > 900 ? "tomorrow" : "soon" };
+}
+
 export function aiVoicesOn(): boolean {
   return provider() !== null;
 }
@@ -73,14 +90,16 @@ export async function voiceSuspect(args: {
   testimony: Testimony | null;
   history: { q: string; a: string }[];
   seed: number;
-}): Promise<{ text: string; ai: boolean }> {
+}): Promise<{ text: string; ai: boolean; limited?: VoiceLimit }> {
   const { c, suspect, question, testimony, history, seed } = args;
   const scripted = { text: scriptedAnswer(suspect, testimony, seed), ai: false };
   const via = provider();
   if (!via) return scripted;
+  const pause = g.__mnVoicePause;
+  if (pause && pause.until > Date.now()) return { ...scripted, limited: pause.kind };
   try {
     // Daily spending guard. Once the day's calls are used up, suspects fall back to their script.
-    if (!(await store().hit(`ai:${today()}`, intEnv("MN_AI_DAILY_LIMIT", 1500)))) return scripted;
+    if (!(await store().hit(`ai:${today()}`, intEnv("MN_AI_DAILY_LIMIT", 1500)))) return { ...scripted, limited: "tomorrow" };
     const past = history
       .slice(-3)
       .map((h) => `Detective: ${h.q}\nYou: ${h.a}`)
@@ -93,7 +112,8 @@ export async function voiceSuspect(args: {
       prompt: `${past ? `Earlier in this conversation:\n${past}\n\n` : ""}The detective asks: ${question}`,
       maxOutputTokens: via === "groq" ? 600 : 220,
       temperature: 0.7,
-      maxRetries: 1,
+      // No retry on Groq: a refused call would wait out the limit while the player watches a spinner.
+      maxRetries: via === "groq" ? 0 : 1,
       abortSignal: AbortSignal.timeout(12_000),
     });
     const out = tidy(text);
@@ -106,6 +126,9 @@ export async function voiceSuspect(args: {
     return out.length > 10 ? { text: out, ai: true } : scripted;
   } catch (e) {
     console.error("voice fallback:", e instanceof Error ? e.message : e);
-    return scripted;
+    const limit = limitFrom(e);
+    if (!limit) return scripted;
+    g.__mnVoicePause = limit;
+    return { ...scripted, limited: limit.kind };
   }
 }

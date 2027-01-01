@@ -21,6 +21,7 @@ describe("suspect voices", () => {
     generateText.mockReset();
     generateText.mockResolvedValue({ text: "I was in the drawing room all evening, detective." });
     (globalThis as { __mnStore?: unknown }).__mnStore = undefined;
+    (globalThis as { __mnVoicePause?: unknown }).__mnVoicePause = undefined;
     vi.stubEnv("AI_GATEWAY_API_KEY", "test");
     vi.stubEnv("GROQ_API_KEY", "");
     vi.stubEnv("MN_USE_GATEWAY", "");
@@ -55,6 +56,26 @@ describe("suspect voices", () => {
     }
   });
 
+  it("reports the provider's limit, and stops calling it for a while", async () => {
+    generateText.mockRejectedValueOnce({ statusCode: 429, responseHeaders: { "retry-after": "20" } });
+    expect(await ask()).toEqual({ text: scripted, ai: false, limited: "soon" });
+    expect(await ask()).toEqual({ text: scripted, ai: false, limited: "soon" });
+    expect(generateText).toHaveBeenCalledTimes(1);
+  });
+
+  it("says tomorrow when the wait is long or our own daily cap is reached", async () => {
+    generateText.mockRejectedValueOnce({ lastError: { statusCode: 429, responseHeaders: { "retry-after": "40000" } } });
+    expect((await ask()).limited).toBe("tomorrow");
+    (globalThis as { __mnVoicePause?: unknown }).__mnVoicePause = undefined;
+    await ask();
+    expect((await ask()).limited).toBe("tomorrow");
+  });
+
+  it("shows no limit notice for other failures", async () => {
+    generateText.mockRejectedValueOnce(new Error("boom"));
+    expect(await ask()).toEqual({ text: scripted, ai: false });
+  });
+
   it("never hands the model the solution", async () => {
     await ask();
     const sent = JSON.stringify(generateText.mock.calls[0][0]);
@@ -65,7 +86,7 @@ describe("suspect voices", () => {
   it("falls back to the written line once the daily budget is spent", async () => {
     await ask();
     await ask();
-    expect(await ask()).toEqual({ text: scripted, ai: false });
+    expect(await ask()).toEqual({ text: scripted, ai: false, limited: "tomorrow" });
     expect(generateText).toHaveBeenCalledTimes(2);
   });
 

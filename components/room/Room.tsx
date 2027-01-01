@@ -9,12 +9,12 @@ import { Lobby } from "./Lobby";
 import { Play } from "./Play";
 import { RevealScreen } from "./Reveal";
 import type { Act } from "./parts";
-import { useRoom, type LobbyInfo } from "./useRoom";
+import { useRoom, type LobbyInfo, type Notice } from "./useRoom";
 
 export function Room() {
   const params = useParams<{ code: string }>();
   const code = String(params.code ?? "").toUpperCase();
-  const { state, offline, act, join } = useRoom(code);
+  const { state, offline, notice, dismissNotice, act, join } = useRoom(code);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -64,6 +64,8 @@ export function Room() {
 
       {state.status === "ready" && <Table view={state.view} act={act} toast={toast} />}
 
+      <VoiceNotice notice={notice} onClose={dismissNotice} />
+
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 lg:bottom-8">
         {(toastMsg || offline) && (
           <p className="settle pointer-events-auto max-w-md rounded-xl bg-ink px-4 py-3 text-center text-sm font-medium text-paper shadow-xl">
@@ -72,6 +74,51 @@ export function Room() {
         )}
       </div>
     </>
+  );
+}
+
+const NOTICES: Record<Notice, { title: string; body: string }> = {
+  soon: {
+    title: "The suspects need a breather",
+    body: "A lot of tables are asking questions at once. For the next few minutes, suspects will answer from their written statements instead of improvising. Try again in a few minutes for livelier answers.",
+  },
+  tomorrow: {
+    title: "The suspects are done improvising for today",
+    body: "So many cases were played today that the free AI allowance has run out. For the rest of the day, suspects will answer from their written statements. Try again tomorrow for livelier answers.",
+  },
+};
+
+// Shown once when the AI allowance runs out. The game carries on with written lines.
+function VoiceNotice({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (notice && !d.open) d.showModal();
+    if (!notice && d.open) d.close();
+  }, [notice]);
+  const copy = NOTICES[notice ?? "tomorrow"];
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onClick={(e) => e.target === dialog.current && onClose()}
+      aria-labelledby="voice-notice-title"
+      className="paper m-auto w-[min(92vw,26rem)] p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
+      <div className="p-6">
+        <h2 id="voice-notice-title" className="font-serif text-2xl leading-tight font-medium">
+          {copy.title}
+        </h2>
+        <p className="mt-3 leading-relaxed text-ink-soft">{copy.body}</p>
+        <p className="mt-3 leading-relaxed text-ink-soft">
+          Every clue is still in play, so you can finish your case.
+        </p>
+        <button className="btn btn-wax mt-6 w-full" onClick={onClose} autoFocus>
+          Carry on with the case
+        </button>
+      </div>
+    </dialog>
   );
 }
 

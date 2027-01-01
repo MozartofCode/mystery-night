@@ -111,3 +111,5 @@ The database can be shared with other projects. Everything Mystery Night owns is
 ## Which AI model
 
 Suspect voices use a Groq key when `GROQ_API_KEY` is set (the live site does, on Groq's free tier), and can use Vercel AI Gateway instead. Free tiers have tight rate limits; when one is hit the call fails and the suspect uses the written line, so players see a plainer answer rather than an error. If the game outgrows the free tier, move to a paid tier or the gateway by changing environment variables only.
+
+When the provider refuses a call for being over its limit, or our own daily cap is reached, the player who asked sees a one-time notice ("try again in a few minutes" or "try again tomorrow") and the game carries on with written lines. The server also stops calling the provider for up to 15 minutes after a refusal.

@@ -4,7 +4,7 @@ import { buildView } from "@/game/view";
 import { fail, handle, normaliseCode, ok, playerIdFromToken, readJson } from "@/lib/server";
 import { mutate, store } from "@/lib/store";
 import { MAX_QUESTION, type Accusation, type CaseFile, type RoomDoc } from "@/lib/types";
-import { aiVoicesOn, voiceSuspect } from "@/narrator/voice";
+import { aiVoicesOn, voiceSuspect, type VoiceLimit } from "@/narrator/voice";
 
 // Everything a seated player can do goes through here, one action per request.
 export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/act">) {
@@ -24,6 +24,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/ac
       return c;
     };
     let apply: (d: RoomDoc) => void;
+    // Set when the AI allowance ran out and the suspect answered from the script instead.
+    let limited: VoiceLimit | undefined;
 
     switch (type) {
       case "case":
@@ -69,7 +71,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/ac
         const history = cur.doc.events
           .filter((e) => e.kind === "answer" && e.to === playerId && e.suspectId === id)
           .map((e) => ({ q: e.question ?? "", a: e.text }));
-        const { text } = await voiceSuspect({ c, suspect, question: asked, testimony, history, seed: history.length });
+        const voiced = await voiceSuspect({ c, suspect, question: asked, testimony, history, seed: history.length });
+        const { text } = voiced;
+        limited = voiced.limited;
         apply = (d) => E.question(d, playerId, id, asked, text, testimony?.clueId ?? null, caseOf(d), Date.now());
         break;
       }
@@ -79,7 +83,10 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/ac
 
     const res = await mutate(code, apply);
     if (!res) return fail("That table has closed. Tables last 24 hours.", 404);
-    return ok({ view: buildView(res.doc, res.version, playerId, caseOf(res.doc), Date.now(), aiVoicesOn()) });
+    return ok({
+      view: buildView(res.doc, res.version, playerId, caseOf(res.doc), Date.now(), aiVoicesOn()),
+      ...(limited ? { notice: limited } : {}),
+    });
   } catch (e) {
     return handle(e);
   }
