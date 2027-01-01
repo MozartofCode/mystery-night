@@ -49,8 +49,10 @@ describe("suspect voices", () => {
     const args = { c: halloran, suspect: withClue, question: "Well?", testimony, history: [], seed: 0 };
     generateText.mockResolvedValueOnce({ text: "If you must ask." });
     expect((await voiceSuspect(args)).text).toBe(`If you must ask. ${testimony.say}`);
-    generateText.mockResolvedValueOnce({ text: "" });
-    expect((await voiceSuspect(args)).text).toBe(testimony.say);
+    for (const bad of ["", "I smile, raise my glass, and say, \u201cAh, a fine question."]) {
+      generateText.mockResolvedValueOnce({ text: bad });
+      expect((await voiceSuspect(args)).text).toBe(testimony.say);
+    }
   });
 
   it("never hands the model the solution", async () => {

@@ -98,7 +98,11 @@ export async function voiceSuspect(args: {
     });
     const out = tidy(text);
     // The clue itself always comes from the case file: the model only supplies the lead-in.
-    if (testimony) return { text: out.length > 3 && out.length <= 160 ? `${out} ${testimony.say}` : testimony.say, ai: true };
+    if (testimony) {
+      // Drop a lead-in that slipped into narration ("I smile and say, ...") or is too long.
+      const clean = out.length > 3 && out.length <= 160 && !/["“”]|\b(say|says|said|reply|replies)\b/i.test(out);
+      return { text: clean ? `${out} ${testimony.say}` : testimony.say, ai: true };
+    }
     return out.length > 10 ? { text: out, ai: true } : scripted;
   } catch (e) {
     console.error("voice fallback:", e instanceof Error ? e.message : e);
