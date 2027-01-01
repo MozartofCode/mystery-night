@@ -123,3 +123,7 @@ docs/         DESIGN.md, LAUNCH.md, images
 - The privacy and terms pages are sensible templates, not legal advice.
 - Suspect answers are AI-generated and can be wrong. Cards always come from the case file, and the how-to-play page tells players so.
 - The promo videos are cut from a real recorded game: `node promo/record.mjs <app-url>` records it and `node promo/build.mjs <app-url> <address>` cuts it. Both need `ffmpeg`.
+
+## License
+
+[MIT](LICENSE). The code, the three cases and the promo material are free to use, change and share, as long as the copyright notice stays with them.
