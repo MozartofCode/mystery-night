@@ -2,7 +2,7 @@
 import "server-only";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { GameError } from "@/game/engine";
-import { Conflict } from "@/lib/store";
+import { Conflict, store } from "@/lib/store";
 import type { RoomDoc } from "@/lib/types";
 
 // No vowels and no look-alikes, so codes are easy to read out loud and never spell a word.
@@ -39,10 +39,22 @@ export const today = () => new Date().toISOString().slice(0, 10);
 
 /** A one-day fingerprint of the caller's network address. The address itself is never stored. */
 export function visitorKey(req: Request): string {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
+  // Vercel sets both headers itself, so a caller cannot fake them there.
+  const ip =
+    req.headers.get("x-real-ip")?.trim() || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
   const salt = process.env.MN_SERVER_SECRET ?? "dev-salt";
   return sha256(`${salt}|${today()}|${ip}`).slice(0, 24);
 }
+
+/**
+ * Table codes are short so they can be read out loud, which also makes them guessable.
+ * So anyone without a seat gets a daily allowance of lookups, counted whether or not the
+ * table exists: nobody can sweep through codes to find strangers' tables.
+ */
+export async function strangerAllowed(req: Request): Promise<boolean> {
+  return store().hit(`look:${visitorKey(req)}`, intEnv("MN_LOOKUPS_PER_VISITOR", 5000));
+}
+export const TOO_MANY_LOOKUPS = "Too many tries from this network today. Try again tomorrow.";
 
 export function intEnv(name: string, fallback: number): number {
   const n = Number(process.env[name]);

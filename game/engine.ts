@@ -4,6 +4,7 @@
 import {
   ACTIONS_PER_ROUND,
   MAX_CHAT,
+  MAX_CHATS_PER_TABLE,
   MAX_NAME,
   MAX_PLAYERS,
   MAX_QUESTION,
@@ -32,7 +33,8 @@ export const ONLINE_MS = 45_000;
 
 export function cleanName(raw: unknown): string {
   const name = String(raw ?? "")
-    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+    // Also drop invisible characters, so nobody can copy another player's name with a hidden one.
+    .replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, MAX_NAME);
@@ -42,7 +44,8 @@ export function cleanName(raw: unknown): string {
 
 export function cleanText(raw: unknown, max: number): string {
   const text = String(raw ?? "")
-    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
+    // Control characters, and the ones that flip text direction.
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
@@ -279,6 +282,9 @@ export function chat(doc: RoomDoc, playerId: string, text: unknown, now: number)
   if (doc.phase === "lobby") throw new GameError("Table talk opens when the case starts.");
   const recent = doc.events.filter((e) => e.kind === "chat" && e.from === p.id && now - e.t < 10_000);
   if (recent.length >= 5) throw new GameError("Slow down a little.");
+  // A ceiling per table, so table talk cannot be used to grow a table without end.
+  if (doc.events.filter((e) => e.kind === "chat").length >= MAX_CHATS_PER_TABLE)
+    throw new GameError("This table has used up its table talk. Open a new table to keep chatting.");
   push(doc, now, { kind: "chat", from: p.id, text: cleanText(text, MAX_CHAT) });
 }
 

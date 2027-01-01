@@ -7,6 +7,7 @@ export const ACTIONS_PER_ROUND = 2;
 export const MAX_PLAYERS = 8;
 export const MAX_SPECTATORS = 4;
 export const MAX_CHAT = 280;
+export const MAX_CHATS_PER_TABLE = 500;
 export const MAX_QUESTION = 200;
 export const MAX_NAME = 16;
 export const SEAL_COUNT = 8;

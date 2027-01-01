@@ -76,6 +76,16 @@ describe("suspect voices", () => {
     expect(await ask()).toEqual({ text: scripted, ai: false });
   });
 
+  it("stops one visitor using up everyone's allowance", async () => {
+    vi.stubEnv("MN_AI_DAILY_LIMIT", "100");
+    vi.stubEnv("MN_AI_PER_VISITOR", "1");
+    const as = (visitor: string) =>
+      voiceSuspect({ c: halloran, suspect, question: "Where were you?", testimony: null, history: [], seed: 0, visitor });
+    expect((await as("a")).ai).toBe(true);
+    expect(await as("a")).toEqual({ text: scripted, ai: false, limited: "tomorrow" });
+    expect((await as("b")).ai).toBe(true);
+  });
+
   it("never hands the model the solution", async () => {
     await ask();
     const sent = JSON.stringify(generateText.mock.calls[0][0]);

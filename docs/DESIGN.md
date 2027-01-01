@@ -113,3 +113,20 @@ The database can be shared with other projects. Everything Mystery Night owns is
 Suspect voices use a Groq key when `GROQ_API_KEY` is set (the live site does, on Groq's free tier), and can use Vercel AI Gateway instead. Free tiers have tight rate limits; when one is hit the call fails and the suspect uses the written line, so players see a plainer answer rather than an error. If the game outgrows the free tier, move to a paid tier or the gateway by changing environment variables only.
 
 When the provider refuses a call for being over its limit, or our own daily cap is reached, the player who asked sees a one-time notice ("try again in a few minutes" or "try again tomorrow") and the game carries on with written lines. The server also stops calling the provider for up to 15 minutes after a refusal.
+
+## Security review (31 December 2026)
+
+What was checked: every route handler, the database functions, what `buildView` sends to a browser, the dependency audit, git history for secrets, and the live site's responses to a stranger.
+
+What was tightened:
+- **Guessable table codes.** Codes are five letters so they can be read aloud, which leaves about three million combinations. Anyone without a seat now gets a daily allowance of lookups and joins (`MN_LOOKUPS_PER_VISITOR`), counted whether or not the table exists, so codes cannot be swept to find strangers' tables.
+- **One visitor draining the AI allowance.** A per-visitor daily cap (`MN_AI_PER_VISITOR`) sits in front of the site-wide one.
+- **Table talk without end.** A table holds at most 500 chat lines.
+- **Look-alike names.** Invisible and direction-flipping characters are stripped from names and text.
+- **Browser headers.** Pages cannot be framed by other sites, and content sniffing, plugins, foreign form targets and `<base>` tricks are off.
+
+Known and accepted:
+- The bot check on opening a table lets the request through if the check itself fails, so an outage there never closes the game; the per-visitor and daily caps still apply.
+- Anyone who knows a table's code can subscribe to its "something changed" ping. The ping has no content.
+- A player can try to talk a suspect into revealing what that suspect is hiding. That spoils their own game and nothing else: the model is never given the solution.
+- There is no strict script policy (CSP `script-src`), because the framework's inline scripts would need per-request nonces. No page renders user text as HTML.

@@ -4,7 +4,7 @@ import { extraTime } from "@/cases/extra-time";
 import { halloran } from "@/cases/halloran";
 import * as E from "@/game/engine";
 import { buildView } from "@/game/view";
-import { ACTIONS_PER_ROUND, ROUNDS, type CaseFile, type RoomDoc } from "@/lib/types";
+import { ACTIONS_PER_ROUND, MAX_CHATS_PER_TABLE, ROUNDS, type CaseFile, type RoomDoc } from "@/lib/types";
 
 const CASES = [halloran, deadAir, extraTime];
 const T = 1_000_000;
@@ -101,6 +101,20 @@ describe("case files", () => {
 
 describe("rules", () => {
   const c = halloran;
+
+  it("refuses a name that only differs by invisible characters", () => {
+    const doc = table(c, ["Ada"]);
+    expect(() => E.addPlayer(doc, { id: "x", name: "A\u200bda\u202e", seal: 0, tokenHash: "h" }, T)).toThrow(
+      "already has that name",
+    );
+  });
+
+  it("caps table talk per table", () => {
+    const doc = table(c, ["Ada"]);
+    toRound(doc, c, 1);
+    for (let i = 0; i < MAX_CHATS_PER_TABLE; i++) E.chat(doc, "p0", `line ${i}`, T + i * 60_000);
+    expect(() => E.chat(doc, "p0", "one more", T + 10 ** 9)).toThrow("used up its table talk");
+  });
 
   it("runs a whole case from lobby to reveal", () => {
     const doc = table(c, ["Ada", "Ben", "Cy"]);

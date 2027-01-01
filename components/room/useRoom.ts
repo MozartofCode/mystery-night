@@ -37,6 +37,7 @@ export function useRoom(code: string) {
   const version = useRef(0);
   const inFlight = useRef(false);
   const again = useRef(false);
+  const gone = useRef(false);
 
   const accept = useCallback((view: RoomView) => {
     // Never go backwards: a slow poll can land after a newer action response.
@@ -48,6 +49,8 @@ export function useRoom(code: string) {
   // One request at a time. A refresh asked for while another is running is not dropped:
   // it runs straight after, so news that arrived mid-request (a join, a ping) is never missed.
   const refresh = useCallback(async () => {
+    // A closed table stays closed: stop asking.
+    if (gone.current) return;
     if (inFlight.current) {
       again.current = true;
       return;
@@ -58,7 +61,10 @@ export function useRoom(code: string) {
         again.current = false;
         const res = await api<ViewReply>(`/api/rooms/${code}?v=${version.current}`, { token: getToken(code) });
         if (!res.ok) {
-          if (res.status === 404) setState({ status: "gone", error: res.error });
+          if (res.status === 404) {
+            gone.current = true;
+            setState({ status: "gone", error: res.error });
+          }
           else setOffline(true);
           continue;
         }

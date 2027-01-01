@@ -1,7 +1,7 @@
 import { getCase } from "@/cases";
 import { activePlayers, heartbeat } from "@/game/engine";
 import { buildView } from "@/game/view";
-import { fail, handle, normaliseCode, ok, playerIdFromToken } from "@/lib/server";
+import { TOO_MANY_LOOKUPS, fail, handle, normaliseCode, ok, playerIdFromToken, strangerAllowed } from "@/lib/server";
 import { mutate, store } from "@/lib/store";
 import { aiVoicesOn } from "@/narrator/voice";
 
@@ -12,11 +12,12 @@ export async function GET(req: Request, ctx: RouteContext<"/api/rooms/[code]">) 
   try {
     const code = normaliseCode((await ctx.params).code);
     let cur = await store().get(code);
+    const playerId = cur ? playerIdFromToken(cur.doc, req) : null;
+    if (!playerId && !(await strangerAllowed(req))) return fail(TOO_MANY_LOOKUPS, 429);
     if (!cur) return fail("That table has closed. Tables last 24 hours.", 404);
     const c = getCase(cur.doc.caseId);
     if (!c) return fail("That case is no longer available.", 404);
 
-    const playerId = playerIdFromToken(cur.doc, req);
     if (!playerId) {
       return ok({
         joined: false,

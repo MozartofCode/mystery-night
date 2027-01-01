@@ -90,14 +90,19 @@ export async function voiceSuspect(args: {
   testimony: Testimony | null;
   history: { q: string; a: string }[];
   seed: number;
+  /** One-day fingerprint of the asker, for the per-visitor allowance. */
+  visitor?: string;
 }): Promise<{ text: string; ai: boolean; limited?: VoiceLimit }> {
-  const { c, suspect, question, testimony, history, seed } = args;
+  const { c, suspect, question, testimony, history, seed, visitor } = args;
   const scripted = { text: scriptedAnswer(suspect, testimony, seed), ai: false };
   const via = provider();
   if (!via) return scripted;
   const pause = g.__mnVoicePause;
   if (pause && pause.until > Date.now()) return { ...scripted, limited: pause.kind };
   try {
+    // One visitor cannot use up the whole day's allowance for everybody else.
+    if (visitor && !(await store().hit(`ai:${visitor}`, intEnv("MN_AI_PER_VISITOR", 300))))
+      return { ...scripted, limited: "tomorrow" };
     // Daily spending guard. Once the day's calls are used up, suspects fall back to their script.
     if (!(await store().hit(`ai:${today()}`, intEnv("MN_AI_DAILY_LIMIT", 1500)))) return { ...scripted, limited: "tomorrow" };
     const past = history

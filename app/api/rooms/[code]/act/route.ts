@@ -1,7 +1,17 @@
 import { getCase } from "@/cases";
 import * as E from "@/game/engine";
 import { buildView } from "@/game/view";
-import { fail, handle, normaliseCode, ok, playerIdFromToken, readJson } from "@/lib/server";
+import {
+  TOO_MANY_LOOKUPS,
+  fail,
+  handle,
+  normaliseCode,
+  ok,
+  playerIdFromToken,
+  readJson,
+  strangerAllowed,
+  visitorKey,
+} from "@/lib/server";
 import { mutate, store } from "@/lib/store";
 import { MAX_QUESTION, type Accusation, type CaseFile, type RoomDoc } from "@/lib/types";
 import { aiVoicesOn, voiceSuspect, type VoiceLimit } from "@/narrator/voice";
@@ -12,8 +22,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/ac
     const code = normaliseCode((await ctx.params).code);
     const body = await readJson(req);
     const cur = await store().get(code);
+    const playerId = cur ? playerIdFromToken(cur.doc, req) : null;
+    if (!playerId && !(await strangerAllowed(req))) return fail(TOO_MANY_LOOKUPS, 429);
     if (!cur) return fail("That table has closed. Tables last 24 hours.", 404);
-    const playerId = playerIdFromToken(cur.doc, req);
     if (!playerId) return fail("You are not at this table.", 403);
 
     const type = String(body.type ?? "");
@@ -71,7 +82,15 @@ export async function POST(req: Request, ctx: RouteContext<"/api/rooms/[code]/ac
         const history = cur.doc.events
           .filter((e) => e.kind === "answer" && e.to === playerId && e.suspectId === id)
           .map((e) => ({ q: e.question ?? "", a: e.text }));
-        const voiced = await voiceSuspect({ c, suspect, question: asked, testimony, history, seed: history.length });
+        const voiced = await voiceSuspect({
+          c,
+          suspect,
+          question: asked,
+          testimony,
+          history,
+          seed: history.length,
+          visitor: visitorKey(req),
+        });
         const { text } = voiced;
         limited = voiced.limited;
         apply = (d) => E.question(d, playerId, id, asked, text, testimony?.clueId ?? null, caseOf(d), Date.now());
